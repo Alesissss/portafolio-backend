@@ -1,14 +1,16 @@
-# Consulte https://aka.ms/customizecontainer para aprender a personalizar su contenedor de depuración y cómo Visual Studio usa este Dockerfile para compilar sus imágenes para una depuración más rápida.
-
-# Esta fase se usa cuando se ejecuta desde VS en modo rápido (valor predeterminado para la configuración de depuración)
+# Etapa base de ejecución (.NET 10 ASP.NET Runtime)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
 WORKDIR /app
+
+# Creamos los directorios de archivos públicos y privados con dueño $APP_UID (usuario no-root)
+# para que FileService pueda escribir y los volúmenes Docker hereden los permisos correctos.
+RUN mkdir -p /app/Almacenamiento/Privado/comprobantes /app/wwwroot/imagenes/productos \
+    && chown -R $APP_UID:$APP_UID /app/Almacenamiento /app/wwwroot
+
+USER $APP_UID
 EXPOSE 8080
-EXPOSE 8081
 
-
-# Esta fase se usa para compilar el proyecto de servicio
+# Etapa de compilación
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
@@ -18,12 +20,12 @@ COPY . .
 WORKDIR "/src/Api"
 RUN dotnet build "./Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
-# Esta fase se usa para publicar el proyecto de servicio que se copiará en la fase final.
+# Etapa de publicación
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "./Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# Esta fase se usa en producción o cuando se ejecuta desde VS en modo normal (valor predeterminado cuando no se usa la configuración de depuración)
+# Imagen final
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
