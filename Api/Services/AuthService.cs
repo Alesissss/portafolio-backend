@@ -9,10 +9,16 @@ namespace Api.Services
     {
         private readonly PortafolioDbContext _context;
         private readonly IJwtTokenService _jwtTokenService;
-        public AuthService(PortafolioDbContext context, IJwtTokenService jwtTokenService)
+        private readonly IPermisoCacheService _permisoCacheService;
+
+        public AuthService(
+            PortafolioDbContext context,
+            IJwtTokenService jwtTokenService,
+            IPermisoCacheService permisoCacheService)
         {
             _context = context;
             _jwtTokenService = jwtTokenService;
+            _permisoCacheService = permisoCacheService;
         }
 
         // Login
@@ -36,6 +42,7 @@ namespace Api.Services
             if (!isPasswordValid) return new AuthResult(AuthResultType.CredencialesInvalidas);
 
             var (token, expiraEn) = _jwtTokenService.GenerarToken(usuario);
+            var permisos = await _permisoCacheService.ObtenerPermisosPorRolAsync(usuario.IdRol);
 
             var loginResponse = new LoginResponseDto(
                 Token: token,
@@ -43,16 +50,24 @@ namespace Api.Services
                 Usuario: new UsuarioAuthDto(
                     IdUsuario: usuario.IdUsuario,
                     IdRol: usuario.IdRol,
+                    NombreRol: usuario.Rol.Nombre,
                     ApellidoPaterno: usuario.ApellidoPaterno,
                     ApellidoMaterno: usuario.ApellidoMaterno,
                     Nombres: usuario.Nombres,
                     Correo: usuario.Correo,
                     Username: usuario.Username,
                     Estado: usuario.Estado
-                )
+                ),
+                Permisos: permisos.OrderBy(p => p).ToList()
             );
 
             return new AuthResult(AuthResultType.Ok, loginResponse);
+        }
+
+        public async Task<List<string>> ObtenerPermisosPorRolAsync(Guid idRol)
+        {
+            var permisos = await _permisoCacheService.ObtenerPermisosPorRolAsync(idRol);
+            return permisos.OrderBy(p => p).ToList();
         }
     }
 }

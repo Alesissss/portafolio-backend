@@ -1,4 +1,4 @@
-﻿using Api.Common;
+using Api.Common;
 using Api.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -25,11 +25,17 @@ namespace Api.Data
 
             modelBuilder.Entity<Permiso>(b =>
             {
-                b.ToTable("permisos");
+                b.ToTable("permiso");
                 b.HasKey(p => p.IdPermiso);
                 b.Property(p => p.IdPermiso).HasMaxLength(30);
+                b.Property(p => p.IdPadre).HasMaxLength(30);
                 b.Property(p => p.Nombre).IsRequired().HasMaxLength(30);
                 b.Property(p => p.Descripcion).HasMaxLength(255);
+
+                b.HasOne(p => p.Padre)
+                 .WithMany(p => p.Hijos)
+                 .HasForeignKey(p => p.IdPadre)
+                 .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<Rol>(b =>
@@ -37,7 +43,7 @@ namespace Api.Data
                 b.ToTable("rol");
                 b.HasKey(r => r.IdRol);
                 b.Property(r => r.Nombre).IsRequired().HasMaxLength(30);
-                b.HasIndex(r => r.Nombre).IsUnique();
+                b.HasIndex(r => r.Nombre).IsUnique().HasFilter("estado_registro = true");
             });
 
             modelBuilder.Entity<PermisoRol>(b =>
@@ -46,11 +52,11 @@ namespace Api.Data
                 b.HasKey(pr => new { pr.IdPermiso, pr.IdRol });
                 b.Property(pr => pr.IdPermiso).HasMaxLength(30);
 
-                b.HasOne<Permiso>()
+                b.HasOne(pr => pr.Permiso)
                  .WithMany()
                  .HasForeignKey(pr => pr.IdPermiso);
 
-                b.HasOne<Rol>()
+                b.HasOne(pr => pr.Rol)
                  .WithMany()
                  .HasForeignKey(pr => pr.IdRol);
             });

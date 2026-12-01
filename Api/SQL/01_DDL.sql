@@ -15,13 +15,15 @@ CREATE TABLE permiso (
 	-- VARCHAR y no CHAR: CHAR(n) en PostgreSQL es de ancho fijo y rellena con espacios,
 	-- así 'MOD_VENTAS' volvería como 'MOD_VENTAS     ' y ninguna comparación calzaría.
 	id_permiso VARCHAR(30) PRIMARY KEY, --MOD_VENTAS, MOD_MAESTROS
+	id_padre VARCHAR(30) NULL, --MOD_VENTAS -> ANULAR_VENTA, MOD_VENTAS -> PAGAR_VENTA
 	nombre VARCHAR(30) NOT NULL,
 	descripcion VARCHAR(255) NULL,
 	orden SMALLINT NOT NULL,
 	-- campos de auditoría
     estado_registro  BOOLEAN         NOT NULL DEFAULT TRUE,
     usuario_registro UUID            NULL,
-    fecha_registro   TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP
+    fecha_registro   TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	CONSTRAINT fk_permiso_padre FOREIGN KEY (id_padre) REFERENCES permiso(id_permiso)
 );
 
 CREATE TABLE rol (

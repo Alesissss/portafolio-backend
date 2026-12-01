@@ -40,5 +40,19 @@ namespace Api.Controllers
                 _ => StatusCode(500, ApiResponse<object>.Fail("Ocurrió un error inesperado. Por favor, contacte al administrador."))
             };
         }
+
+        // Devuelve los permisos vigentes del rol del usuario autenticado (permite sincronizar el front sin reloguear)
+        [HttpGet("mis-permisos")]
+        [ProducesResponseType(typeof(ApiResponse<List<string>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<List<string>>>> MisPermisos()
+        {
+            var roleClaim = User.FindFirst("role")?.Value;
+            if (!Guid.TryParse(roleClaim, out var idRol))
+                return Unauthorized(ApiResponse<object>.Fail("Sesión inválida."));
+
+            var permisos = await _authService.ObtenerPermisosPorRolAsync(idRol);
+            return Ok(ApiResponse<List<string>>.Success(permisos, "Permisos obtenidos correctamente"));
+        }
     }
 }

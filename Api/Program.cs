@@ -69,6 +69,7 @@ builder.Services.AddControllers(options =>
     });
 
 builder.Services.AddHttpContextAccessor(); // Clave para la auditoría posterior
+builder.Services.AddMemoryCache(); // Caché en memoria para permisos por rol (se invalida al editar roles)
 builder.Services.AddOpenApi();
 
 // 2. Seguridad JWT
@@ -99,7 +100,18 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+
+    // Una policy por cada código de permiso (evaluada en tiempo real con caché por rol)
+    foreach (var permiso in Permisos.Todos)
+    {
+        options.AddPolicy(permiso, policy =>
+            policy.RequireAuthenticatedUser()
+                  .AddRequirements(new PermisoRequirement(permiso)));
+    }
 });
+
+builder.Services.AddScoped<IAuthorizationHandler, PermisoAuthorizationHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ApiAuthorizationMiddlewareResultHandler>();
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -129,6 +141,8 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IVentaService, VentaService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IReporteService, ReporteService>();
+builder.Services.AddScoped<IPermisoCacheService, PermisoCacheService>();
+builder.Services.AddScoped<IRolService, RolService>();
 
 // Obliga a .NET a convertir todas las URL en minúscula
 builder.Services.AddRouting(options =>

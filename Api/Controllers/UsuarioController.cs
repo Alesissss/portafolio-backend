@@ -14,6 +14,7 @@ namespace Api.Controllers
     {
         // Listar todos
         [HttpGet]
+        [Authorize(Policy = Permisos.UsuariosListar)]
         [ProducesResponseType(typeof(ApiResponse<List<UsuarioDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -26,6 +27,7 @@ namespace Api.Controllers
 
         // Listar uno
         [HttpGet("{id}")]
+        [Authorize(Policy = Permisos.UsuariosListar)]
         [ProducesResponseType(typeof(ApiResponse<UsuarioDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -46,6 +48,7 @@ namespace Api.Controllers
 
         // Registrar
         [HttpPost]
+        [Authorize(Policy = Permisos.UsuariosRegistrar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -67,6 +70,7 @@ namespace Api.Controllers
 
         // Editar
         [HttpPut]
+        [Authorize(Policy = Permisos.UsuariosEditar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -90,6 +94,7 @@ namespace Api.Controllers
 
         // Dar baja
         [HttpPatch("{id}")]
+        [Authorize(Policy = Permisos.UsuariosBaja)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -111,6 +116,7 @@ namespace Api.Controllers
 
         // Eliminar
         [HttpDelete("{id}")]
+        [Authorize(Policy = Permisos.UsuariosEliminar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]

@@ -14,6 +14,7 @@ namespace Api.Controllers
     {
         // Listar todas
         [HttpGet]
+        [Authorize(Policy = Permisos.VentasListar)]
         [ProducesResponseType(typeof(ApiResponse<PaginacionResponseDto<VentaDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status403Forbidden)]
@@ -30,6 +31,7 @@ namespace Api.Controllers
 
         // Listar una
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = Permisos.VentasListar)]
         [ProducesResponseType(typeof(ApiResponse<VentaDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
@@ -48,6 +50,7 @@ namespace Api.Controllers
 
         // Registrar (queda en estado Borrador)
         [HttpPost]
+        [Authorize(Policy = Permisos.VentasRegistrar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
@@ -66,6 +69,7 @@ namespace Api.Controllers
 
         // Editar (solo borradores)
         [HttpPut]
+        [Authorize(Policy = Permisos.VentasEditar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -89,6 +93,7 @@ namespace Api.Controllers
 
         // Eliminar (soft delete, solo borradores)
         [HttpDelete("{id:guid}")]
+        [Authorize(Policy = Permisos.VentasEliminar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -110,6 +115,7 @@ namespace Api.Controllers
 
         // Generar: Borrador -> Generada (descuenta stock)
         [HttpPatch("{id:guid}/generar")]
+        [Authorize(Policy = Permisos.VentasGenerar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -136,6 +142,7 @@ namespace Api.Controllers
         // Descargar el comprobante de pago. Archivo PRIVADO: no está en wwwroot, así que
         // este endpoint (con el [Authorize] del controller) es la única forma de obtenerlo.
         [HttpGet("{id:guid}/comprobante")]
+        [Authorize(Policy = Permisos.VentasListar)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -158,6 +165,7 @@ namespace Api.Controllers
 
         // Pagar: Generada -> Pagada (requiere el comprobante; estado irreversible)
         [HttpPatch("{id:guid}/pagar")]
+        [Authorize(Policy = Permisos.VentasPagar)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -180,8 +188,8 @@ namespace Api.Controllers
         }
 
         // Anular: Generada -> Anulada (devuelve stock; estado irreversible)
-        // TODO RBAC: restringir a administradores vía policy cuando exista (ej. [Authorize(Policy = "Ventas.Anular")]).
         [HttpPatch("{id:guid}/anular")]
+        [Authorize(Policy = Permisos.VentasAnular)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

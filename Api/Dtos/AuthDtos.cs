@@ -17,6 +17,7 @@ public record AuthResult(AuthResultType Estado, LoginResponseDto? Data = null);
 public record UsuarioAuthDto(
     Guid IdUsuario,
     Guid IdRol,
+    string NombreRol,
     string ApellidoPaterno,
     string ApellidoMaterno,
     string Nombres,
@@ -34,5 +35,6 @@ public record LoginRequestDto(
 public record LoginResponseDto(
     string Token,
     DateTime Expiration,
-    UsuarioAuthDto Usuario
+    UsuarioAuthDto Usuario,
+    List<string> Permisos
     );

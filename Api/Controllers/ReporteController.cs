@@ -7,10 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
-    // Reportes: solo lectura y agregado. Hoy basta con [Authorize]; cuando exista el RBAC
-    // este es el candidato natural a una policy propia (ver quien vende cuanto no es algo
-    // que deba ver cualquier vendedor).
-    [Authorize]
+    // Reportes: solo lectura y agregado, protegido por el permiso MOD_REPORTES.
+    [Authorize(Policy = Permisos.ModReportes)]
     [Route("api/[controller]")]
     [ApiController]
     public class ReporteController(IReporteService _reporteService) : ControllerBase
